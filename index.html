@@ -19,9 +19,9 @@
       const ampm = horas >= 12 ? "PM" : "AM";
       horas = horas % 12;
       horas = horas ? horas : 12;
-      const hh = String(horas).padStart(2, "0");
+      const hh = String(horas);
 
-      return `Fecha: ${dd}/${mm}/${yyyy} ${hh}:${minutos} ${ampm}`;
+      return `Fecha : ${dd}/${mm}/${yyyy} ${hh}:${minutos} ${ampm}`;
     }
 
     async function generarBoleta() {
@@ -37,7 +37,6 @@
       const pagina = pdfDoc.getPages()[0];
       const fuente = await pdfDoc.embedFont(StandardFonts.Helvetica);
 
-      // Tapa un posible resto del sello anterior antes de dibujar la hora actual
       pagina.drawRectangle({
         x: 24,
         y: 14,
@@ -46,7 +45,6 @@
         color: rgb(1, 1, 1),
       });
 
-      // Coordenadas ajustadas al pie de página
       pagina.drawText(obtenerFechaHoraActual(), {
         x: 28,
         y: 18,
