@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Descargando Boleta...</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+  <p>Generando boleta con la fecha y hora actual...</p>
+  <script>
+    function obtenerFechaHoraActual() {
+      const ahora = new Date();
+      const dd = String(ahora.getDate()).padStart(2, "0");
+      const mm = String(ahora.getMonth() + 1).padStart(2, "0");
+      const yyyy = ahora.getFullYear();
+
+      let horas = ahora.getHours();
+      const minutos = String(ahora.getMinutes()).padStart(2, "0");
+      const ampm = horas >= 12 ? "PM" : "AM";
+      horas = horas % 12;
+      horas = horas ? horas : 12;
+      const hh = String(horas).padStart(2, "0");
+
+      return `Fecha: ${dd}/${mm}/${yyyy} ${hh}:${minutos} ${ampm}`;
+    }
+
+    async function generarBoleta() {
+      const respuesta = await fetch("./plantilla.pdf");
+      if (!respuesta.ok) {
+        throw new Error("No se pudo cargar plantilla.pdf");
+      }
+
+      const arrayBuffer = await respuesta.arrayBuffer();
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+
+      const pdfDoc = await PDFDocument.load(arrayBuffer);
+      const pagina = pdfDoc.getPages()[0];
+      const fuente = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+      // Tapa un posible resto del sello anterior antes de dibujar la hora actual
+      pagina.drawRectangle({
+        x: 24,
+        y: 14,
+        width: 190,
+        height: 16,
+        color: rgb(1, 1, 1),
+      });
+
+      // Coordenadas ajustadas al pie de página
+      pagina.drawText(obtenerFechaHoraActual(), {
+        x: 28,
+        y: 18,
+        size: 8.5,
+        font: fuente,
+        color: rgb(0, 0, 0),
+      });
+
+      const pdfBytes = await pdfDoc.save();
+      const blob = new Blob([pdfBytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = "BOLETA-NOTAS-2022200453J-2026-2.pdf";
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    generarBoleta().catch((err) => {
+      document.body.innerHTML = `<p>Error al generar la boleta: ${err.message}</p>`;
+    });
+  </script>
+</body>
+</html>
