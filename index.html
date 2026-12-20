@@ -25,7 +25,7 @@
     }
 
     async function generarBoleta() {
-      const respuesta = await fetch("./plantilla.pdf");
+      const respuesta = await fetch(`./plantilla.pdf?v=${Date.now()}`, { cache: "no-store" });
       if (!respuesta.ok) {
         throw new Error("No se pudo cargar plantilla.pdf");
       }
